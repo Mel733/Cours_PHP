@@ -1,0 +1,138 @@
+<?php
+// Mon premier script PHP : PHP ignore cette ligne
+echo 'Bonjour';
+echo PHP_EOL;              // retour à la ligne
+echo 'Bienvenue en PHP';
+echo PHP_EOL;
+
+
+
+
+<?php
+$prenom = 'Léa';            // string : du texte
+$age = 19;                  // int : un nombre entier
+$taille = 1.68;             // float : un nombre à virgule, écrit avec un point
+$estEtudiante = true;       // bool : vrai (true) ou faux (false)
+
+echo $prenom;
+echo PHP_EOL;
+echo $age;
+echo PHP_EOL;
+var_dump($taille);          // affiche le type et la valeur
+var_dump($estEtudiante);
+
+$age = 20;                  // une variable peut changer de valeur
+echo $age;
+echo PHP_EOL;
+
+
+
+
+
+
+<?php
+$prenom = 'Léa';
+$ville = 'Lyon';
+
+echo 'Prénom : ' . $prenom . PHP_EOL;               // le point colle les morceaux
+echo "Ville : $ville" . PHP_EOL;                    // guillemets doubles : $ville est remplacé
+echo 'Ville : $ville' . PHP_EOL;                    // guillemets simples : pris tel quel
+echo "C'est $prenom, elle habite à $ville" . PHP_EOL;  // une apostrophe ? guillemets doubles
+
+
+
+
+
+
+<?php
+$prenom = 'Léa';
+$ville = 'Lyon';
+
+echo 'Prénom : ' . $prenom . PHP_EOL;               // le point colle les morceaux
+echo "Ville : $ville" . PHP_EOL;                    // guillemets doubles : $ville est remplacé
+echo 'Ville : $ville' . PHP_EOL;                    // guillemets simples : pris tel quel
+echo "C'est $prenom, elle habite à $ville" . PHP_EOL;  // une apostrophe ? guillemets double
+
+
+
+
+
+<?php
+$note1 = 12;
+$note2 = 15;
+$moyenne = ($note1 + $note2) / 2;    // + - * / pour calculer
+
+echo "Moyenne : $moyenne" . PHP_EOL;
+
+if ($moyenne >= 16) {
+    echo 'Très bien' . PHP_EOL;
+} elseif ($moyenne >= 10) {
+    echo 'Admis' . PHP_EOL;
+} else {
+    echo 'Ajourné' . PHP_EOL;
+}
+
+
+===============================================================================================================================
+
+
+<?php
+// Tableau indexé : une liste
+$fruits = ['pomme', 'banane', 'cerise'];
+$fruits[] = 'kiwi';                              // ajout à la fin
+echo $fruits[0] . PHP_EOL;                       // pomme
+echo count($fruits) . ' fruits' . PHP_EOL;       // 4 fruits
+
+// Tableau associatif : une fiche
+$personne = ['nom' => 'Alice', 'age' => 20];
+echo $personne['nom'] . PHP_EOL;                 // Alice
+$personne['age'] = 21;                           // modifier une case
+
+
+
+
+
+
+
+<?php
+$fruits = ['pomme', 'banane', 'cerise'];
+foreach ($fruits as $fruit) {
+    echo "- $fruit" . PHP_EOL;
+}
+
+$notes = [12, 15, 9];
+$total = 0;
+foreach ($notes as $note) {
+    $total += $note;                 // += ajoute à la valeur existante
+}
+echo 'Moyenne : ' . $total / count($notes) . PHP_EOL;
+
+
+
+
+
+<?php
+function additionner(int $a, int $b): int
+{
+    return $a + $b;
+}
+
+function moyenne(array $notes): float
+{
+    $total = 0;
+    foreach ($notes as $note) {
+        $total += $note;
+    }
+    return $total / count($notes);
+}
+
+echo additionner(2, 3) . PHP_EOL;            // 5
+echo moyenne([12, 15, 9]) . PHP_EOL;         // 12
+echo moyenne([14, 17]) . PHP_EOL;            // 15.5
+
+
+
+<?php
+// Ouvrir http://localhost:8000/bonjour.php?prenom=Lea
+$prenom = $_GET['prenom'] ?? 'inconnu';
+echo '<p>Bonjour ' . htmlspecialchars($prenom) . '</p>';
