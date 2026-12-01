@@ -1,0 +1,364 @@
+<?php
+// Mon premier script PHP : PHP ignore cette ligne
+echo 'Bonjour';
+echo PHP_EOL;              // retour à la ligne
+echo 'Bienvenue en PHP';
+echo PHP_EOL;
+
+
+
+
+<?php
+$prenom = 'Léa';            // string : du texte
+$age = 19;                  // int : un nombre entier
+$taille = 1.68;             // float : un nombre à virgule, écrit avec un point
+$estEtudiante = true;       // bool : vrai (true) ou faux (false)
+
+echo $prenom;
+echo PHP_EOL;
+echo $age;
+echo PHP_EOL;
+var_dump($taille);          // affiche le type et la valeur
+var_dump($estEtudiante);
+
+$age = 20;                  // une variable peut changer de valeur
+echo $age;
+echo PHP_EOL;
+
+
+
+
+
+
+<?php
+$prenom = 'Léa';
+$ville = 'Lyon';
+
+echo 'Prénom : ' . $prenom . PHP_EOL;               // le point colle les morceaux
+echo "Ville : $ville" . PHP_EOL;                    // guillemets doubles : $ville est remplacé
+echo 'Ville : $ville' . PHP_EOL;                    // guillemets simples : pris tel quel
+echo "C'est $prenom, elle habite à $ville" . PHP_EOL;  // une apostrophe ? guillemets doubles
+
+
+
+
+
+
+<?php
+$prenom = 'Léa';
+$ville = 'Lyon';
+
+echo 'Prénom : ' . $prenom . PHP_EOL;               // le point colle les morceaux
+echo "Ville : $ville" . PHP_EOL;                    // guillemets doubles : $ville est remplacé
+echo 'Ville : $ville' . PHP_EOL;                    // guillemets simples : pris tel quel
+echo "C'est $prenom, elle habite à $ville" . PHP_EOL;  // une apostrophe ? guillemets double
+
+
+
+
+
+<?php
+$note1 = 12;
+$note2 = 15;
+$moyenne = ($note1 + $note2) / 2;    // + - * / pour calculer
+
+echo "Moyenne : $moyenne" . PHP_EOL;
+
+if ($moyenne >= 16) {
+    echo 'Très bien' . PHP_EOL;
+} elseif ($moyenne >= 10) {
+    echo 'Admis' . PHP_EOL;
+} else {
+    echo 'Ajourné' . PHP_EOL;
+}
+
+
+===============================================================================================================================
+
+
+<?php
+// Tableau indexé : une liste
+$fruits = ['pomme', 'banane', 'cerise'];
+$fruits[] = 'kiwi';                              // ajout à la fin
+echo $fruits[0] . PHP_EOL;                       // pomme
+echo count($fruits) . ' fruits' . PHP_EOL;       // 4 fruits
+
+// Tableau associatif : une fiche
+$personne = ['nom' => 'Alice', 'age' => 20];
+echo $personne['nom'] . PHP_EOL;                 // Alice
+$personne['age'] = 21;                           // modifier une case
+
+
+
+
+
+
+
+<?php
+$fruits = ['pomme', 'banane', 'cerise'];
+foreach ($fruits as $fruit) {
+    echo "- $fruit" . PHP_EOL;
+}
+
+$notes = [12, 15, 9];
+$total = 0;
+foreach ($notes as $note) {
+    $total += $note;                 // += ajoute à la valeur existante
+}
+echo 'Moyenne : ' . $total / count($notes) . PHP_EOL;
+
+
+
+
+
+<?php
+function additionner(int $a, int $b): int
+{
+    return $a + $b;
+}
+
+function moyenne(array $notes): float
+{
+    $total = 0;
+    foreach ($notes as $note) {
+        $total += $note;
+    }
+    return $total / count($notes);
+}
+
+echo additionner(2, 3) . PHP_EOL;            // 5
+echo moyenne([12, 15, 9]) . PHP_EOL;         // 12
+echo moyenne([14, 17]) . PHP_EOL;            // 15.5
+
+
+
+<?php
+// Ouvrir http://localhost:8000/bonjour.php?prenom=Lea
+$prenom = $_GET['prenom'] ?? 'inconnu';
+echo '<p>Bonjour ' . htmlspecialchars($prenom) . '</p>';
+
+
+====================================================================================================================================
+
+
+
+
+<?php
+// Séance 1 : une fiche en tableau associatif
+$fiche = ['nom' => 'Alice', 'age' => 20];
+echo $fiche['nom'] . PHP_EOL;
+
+// Séance 2 : une classe (le modèle), puis un objet
+class Personne
+{
+    public string $nom;
+    public int $age;
+
+    public function sePresenter(): string
+    {
+        return "Je m'appelle {$this->nom} et j'ai {$this->age} ans.";
+    }
+
+    public function feterAnniversaire(): void
+    {
+        $this->age++;
+    }
+}
+
+$alice = new Personne();
+$alice->nom = 'Alice';
+$alice->age = 20;
+$alice->feterAnniversaire();
+echo $alice->sePresenter() . PHP_EOL;
+
+
+
+
+
+?php
+class Equipement
+{
+    public string $reference;
+    public string $libelle;
+    public bool $disponible = true;
+
+    public function sortir(): void
+    {
+        $this->disponible = false;
+    }
+}
+
+$pc1 = new Equipement();
+$pc1->reference = 'PC-01';
+$pc1->libelle = 'Portable Dell';
+$pc2 = new Equipement();
+$pc2->reference = 'PC-02';
+$pc2->libelle = 'MacBook Air';
+
+$pc1->sortir();
+var_dump($pc1->disponible, $pc2->disponible);   // bool(false) bool(true)
+
+$alias = $pc2;          // pas une copie : une deuxième poignée sur le même objet
+$alias->sortir();
+var_dump($pc2->disponible);                     // bool(false)
+
+$copie = clone $pc1;    // une vraie copie, indépendante
+
+
+
+
+
+
+<?php
+declare(strict_types=1);
+
+class Emprunteur
+{
+    public function __construct(
+        private string $nom,
+        private string $email,
+    ) {}
+}
+
+$lea = new Emprunteur('Léa Martin', 'lea.martin@campus.fr');
+new Emprunteur('Tom');   // ArgumentCountError : l'email manque
+
+
+
+
+
+<?php
+declare(strict_types=1);
+
+class Equipement
+{
+    public function __construct(
+        public readonly string $reference,
+        private string $libelle,
+        private bool $disponible = true,       // facultatif : en dernier
+        private ?string $commentaire = null,   // ? : peut valoir null
+    ) {}
+}
+
+$pc = new Equipement('PC-01', 'Portable Dell');
+echo $pc->reference;          // PC-01 : lisible depuis l'extérieur
+$pc->reference = 'PC-99';     // Error : propriété readonly
+
+new Equipement('PC-02', 'Lenovo', 'oui');   // TypeError grâce à strict_types
+
+
+
+==================================================================================================================================
+
+
+<?php
+declare(strict_types=1);
+
+class Emprunteur
+{
+    private string $email;
+
+    public function __construct(private string $nom, string $email)
+    {
+        $this->setEmail($email);   // la règle s'applique aussi à la création
+    }
+
+    public function setEmail(string $email): void
+    {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException("Email invalide : $email");
+        }
+        $this->email = strtolower($email);
+    }
+
+    public function getNom(): string { return $this->nom; }
+    public function getEmail(): string { return $this->email; }
+}
+
+$lea = new Emprunteur('Léa Martin', 'Lea.Martin@campus.fr');
+echo $lea->getEmail();                    // lea.martin@campus.fr
+new Emprunteur('Tom', 'pas-un-email');    // InvalidArgumentException
+
+========================================================================================================================================
+
+
+// <?php
+// declare(strict_types=1);
+
+// class Equipement
+// {
+//     private bool $disponible = true;
+
+//     public function __construct(
+//         private readonly string $reference,
+//         private string $libelle,
+//     ) {}
+
+//     public function getReference(): string { return $this->reference; }
+//     public function getLibelle(): string { return $this->libelle; }
+//     public function estDisponible(): bool { return $this->disponible; }
+
+//     public function sortir(): void
+//     {
+//         if (!$this->disponible) {
+//             throw new LogicException("{$this->reference} est déjà sorti");
+//         }
+//         $this->disponible = false;
+//     }
+
+//     public function rentrer(): void
+//     {
+//         $this->disponible = true;
+//     }
+// }
+
+
+========================================================================================================================
+
+
+class Pret
+{
+    private ?DateTimeImmutable $rendLe = null;
+
+    public function __construct(
+        private Equipement $equipement,
+        private Emprunteur $emprunteur,
+        private DateTimeImmutable $retourPrevu,
+    ) {
+        $equipement->sortir();   // créer un prêt sort l'équipement
+    }
+
+    public function getEmprunteur(): Emprunteur { return $this->emprunteur; }
+    public function estCloture(): bool { return $this->rendLe !== null; }
+
+    public function estEnRetard(DateTimeImmutable $aujourdhui): bool
+    {
+        return !$this->estCloture() && $aujourdhui > $this->retourPrevu;
+    }
+
+    public function cloturer(DateTimeImmutable $le): void
+    {
+        $this->rendLe = $le;
+        $this->equipement->rentrer();
+    }
+}
+
+$pret = new Pret($pc, $lea, new DateTimeImmutable('2026-12-04'));
+var_dump($pc->estDisponible());                                      // bool(false)
+var_dump($pret->estEnRetard(new DateTimeImmutable('2026-12-07')));   // bool(true)
+echo $pret->getEmprunteur()->getNom();           
+
+
+
+===================================================================================================================
+
+$debut = new DateTimeImmutable('2026-11-30');
+$retour = $debut->modify('+14 days');
+
+echo $debut->format('d/m/Y');    // 30/11/2026 : inchangée
+echo $retour->format('d/m/Y');   // 14/12/2026
+
+// Le piège avec DateTime (mutable)
+$d = new DateTime('2026-11-30');
+$r = $d->modify('+14 days');
+echo $d->format('d/m/Y');        // 14/12/2026 : la date de départ a bougé !
