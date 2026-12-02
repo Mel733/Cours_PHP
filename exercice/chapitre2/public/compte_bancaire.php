@@ -6,9 +6,15 @@ class compte_bancaire{
        public readonly int $numeroClient,
        public readonly string $titulaire,
        public float $solde = 0
-     ){}
+     ){ if($solde <0){
+        throw new LogicException("Le compte ne peut pas etre négatif, minimum 0");
+         }
+        }
 
      public function creditez(float $montant):float{
+      if($montant <= 0){
+         throw new LogicException("Le montant ne pas êtres 0 ou négatif");
+      }
         $this->solde += $montant;
         return $this->solde;
      }

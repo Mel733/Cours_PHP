@@ -1,17 +1,16 @@
 <?php
 class Thermostat{
-   private float $temperature;
-     public function __construct(
-      float $temperature,
-     ){
-      $this->temperature = $temperature;
-     }
+   private float $temperature=19;
 
      public function getTemparature() : float{
         return $this->temperature;
      }
 
      public function augmente(float $pas):float{
+            if ($pas <= 0) {
+                  throw new LogicException("Le pas doit être positif");
+            }
+
            $nouveau = $this->temperature + $pas;
            if($nouveau>30){
 
@@ -26,6 +25,10 @@ class Thermostat{
 
 
      public function diminuer(float $pas): float{
+       if ($pas <= 0) {
+            throw new LogicException("Le pas doit être positif");
+        }
+
        $nouveau = $this->temperature -$pas;
         if($nouveau <7){
            throw new LogicException("La température ne peux pas aller en dessous de 7");
@@ -35,6 +38,6 @@ class Thermostat{
      }
 }
 
-$termostat1 = new Thermostat(19.0);
+$termostat1 = new Thermostat(); //19 de base
 echo $termostat1->augmente(50). PHP_EOL;
 echo $termostat1 ->diminuer(4.7).PHP_EOL;

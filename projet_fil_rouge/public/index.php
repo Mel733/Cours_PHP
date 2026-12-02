@@ -1,19 +1,26 @@
 <?php
 class Equipement
-{
+{ 
     public string $reference;
     public string $libelle;
     public bool $disponible = true;
     public int $nbEmprunt = 0;
+    
+    public function __construct(string $reference, string $libelle)
+{
+    $this->reference = $reference;
+    $this->libelle = $libelle;
+}
 
     public function sortir(): bool{
-         if($this->disponible == false){
-            return false;
-         } else{
+          if (!$this->disponible) {
+        throw new LogicException(
+            "{$this->reference} est déjà sorti"
+        );
+    }
             $this->nbEmprunt += 1;
             $this->disponible = false;
-            return true ;
-         }        
+            return true ;       
        
     }
 
@@ -30,10 +37,11 @@ class Equipement
 
 
     public function decrire():string{
+        $etat = $this->disponible ? 'libre' : 'prêté';
         if($this->disponible == false){
-            return "{$this->reference} || {$this->libelle} || préter || {$this->nbEmprunt} emprunts";
+            return "{$this->reference} || {$this->libelle} ||{$etat} || {$this->nbEmprunt} emprunts";
         } else{
-            return "{$this->reference} || {$this->libelle} || libre || {$this->nbEmprunt} emprunt";
+            return "{$this->reference} || {$this->libelle} || {$etat} || {$this->nbEmprunt} emprunt";
         }
         
     }
@@ -48,9 +56,8 @@ class Equipement
 $pc = new Equipement('PC-01', 'Portable Dell');
 $pc->sortir();
 $pc->sortir();   // LogicException : PC-01 est déjà sorti
-$pc1 = new Equipement();
-$pc1->reference = 'PC-01';
-$pc1->libelle = 'Portable Dell';
+$pc1 = new Equipement('pc2', 'Asus');
+
 $pc1 -> sortir();
 var_dump($pc1->disponible);
 $pc1 -> sortir();
@@ -61,6 +68,4 @@ echo $pc1 -> decrire();
 
 
 
-$pc2 = new Equipement();
-$pc2->reference = 'PC-02';
-$pc2->libelle = 'MacBook Air';
+$pc2 = new Equipement('pc3', 'macbook');
