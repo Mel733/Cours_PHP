@@ -2,9 +2,9 @@
 class Livre{
 
     public function __construct(
-        public string $auteur,
-        public string $nom,
-        public int $nbPage
+        public readonly string $auteur,
+        public readonly string $nom,
+        public readonly int $nbPage
 
     ){}
 

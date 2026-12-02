@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 class Equipement
 {
     private string $reference;
@@ -12,18 +13,7 @@ class Equipement
     $this->libelle = $libelle;
 }
 
-
-
-  
-    
-    
-    public function changerLibelle(string $nouveauNom): string{
-        $this-> libelle = $nouveauNom;
-        return $nouveauNom;
-    }
    
-
-
 
       public function sortir(): bool{
           if (!$this->disponible) {
@@ -37,6 +27,9 @@ class Equipement
        
     }
 
+     public function dureeMaxJours(): int{
+        return 14;
+    }
 
     public function rentrer():bool{
         if($this->disponible == true){
@@ -60,9 +53,6 @@ class Equipement
    
 }
 
-$pc = new Equipement("PC-01", "Ordinateur portable");
 
-$pc->sortir();
-$pc->rentrer();
-$pc->changerLibelle("Ordi fixe");
-echo $pc->decrire();
+
+

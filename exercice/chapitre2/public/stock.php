@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 class Lot
 {
-  private int $nombre;
-    public function __construct(int $nombre)
+  
+    public function __construct(private int $nombre)
     {
         $this->nombre = $nombre;
     }

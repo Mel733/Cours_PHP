@@ -3,7 +3,7 @@ class Moteur{
     public bool $etat= false;
 
     public function __construct(
-        public int $puissance,
+        public readonly int $puissance,
         
     ){}
 
@@ -12,7 +12,7 @@ class Moteur{
        return $this->etat;
     }
 
-    public function estDemarre():string{
+    public function estDemarre():bool{
      return $this->etat;
      }
 }
@@ -20,12 +20,12 @@ class Moteur{
 
 class Voiture{
     public function __construct(
-        public Moteur $moteur,
-        public string $nom,
+        public readonly Moteur $moteur,
+        public readonly string $nom,
     )
     {}
 
-    public function demarrer():string{
+    public function demarrer():bool{
         $this->moteur->demarre();
         return "la voiture {$this->nom} a {$this->moteur->puissance} chevaux";
     }

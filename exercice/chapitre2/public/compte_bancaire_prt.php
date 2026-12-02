@@ -2,23 +2,25 @@
 declare(strict_types=1);
 
 class compte_bancaire{
-    private float $solde;
-     public array $historique=[];
+    
+     private array $historique=[];
      public function __construct(
        public readonly int $numeroClient,
        public readonly string $titulaire,
       
-       float $solde = 0,
+       private float $solde = 0,
      ){
          if($solde <0){
         throw new LogicException("Le compte ne peut pas etre négatif, minimum 0");
          }
-        $this->solde = $solde;
+       
         }
 
     public function getSolde(): float{
          return$this->solde;
     }
+
+    
 
     public function retirer(float $montant):float{
         if($montant > $this->solde || $montant<0){
