@@ -17,7 +17,7 @@ class compte_bancaire{
         }
 
     public function getSolde(): float{
-         return$this->solde;
+         return $this->solde;
     }
 
     

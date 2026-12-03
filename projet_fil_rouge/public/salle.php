@@ -1,11 +1,13 @@
 <?php
 declare(strict_types=1);
 
-class Salle {
+class Salle implements Empruntable {
      public function __construct(
-        public  readonly string $nom,
+        private  readonly string $nom,
         private int $capacity = 20,
-        public bool $videoProjecteur = false,
+        private bool $videoProjecteur = false,
+        private bool $disponible = true,
+
 
      ){
       if($this->capacity <= 0){
@@ -18,7 +20,17 @@ class Salle {
       return $this->capacity;
      }
      
+  
+   public function estDisponible(): bool
+   {
+      return $this->disponible;
+   }
 
+   
+   public function dureeMaxJours(): int
+   {
+      return 2;
+   }
      public function chargerCapicty(int $nombre): int{
       if($nombre <=0){
          throw new InvalidArgumentException("Le nombre doit etre de minimum de 1");
@@ -29,7 +41,24 @@ class Salle {
       }
      }
 
+   public function reserver():bool{
+     if($this->disponible==false){
+      throw new LogicException("Salle deja reserver");
 
+     }
+     $this->disponible = false;
+     return $this->disponible;
+   }
+   public function liberer():bool{
+     if($this->disponible==true){
+      throw new LogicException("Salle deja libre");
+
+     }
+     $this->disponible = true;
+     return $this->disponible;
+   }
+
+  
      public function decrire():string{
         if ($this->videoProjecteur == true){
             $etat = "Possede un video projecteur";
@@ -110,33 +139,3 @@ class Planning{
    }
 
 
-$salle1 = new Salle("Ampitéatre", 120, true);
-$salle1 -> chargerCapicty(40);
-$salle2 =new Salle("Labo",);
-$salle3 = new Salle("B21", 24, false);
-
-
-$debut = new DateTimeImmutable('10:00');
-$fin = new DateTimeImmutable('12:00');
-$debut1 = new DateTimeImmutable('12:00');
-$fin1 = new DateTimeImmutable('14:00');
-$debut2 = new DateTimeImmutable('11:00');
-$fin2 = new DateTimeImmutable('13:00');
-
-$reservation1= new Reservation($salle1, $debut, $fin, "reservation amphi", 150);
-$reservation2= new Reservation($salle1, $debut1, $fin1, "reservation amphi", 150);
-$reservation3= new Reservation($salle1, $debut2, $fin2, "reservation amphi", 150);
-
-var_dump($reservation1->chevauche($reservation2));
-
-$planning = new Planning();
-try{
-$planning->reserver($reservation1);
-
-}catch(LogicException $e){
-   echo $e->getMessage();
-}
-
-echo $salle1->decrire().PHP_EOL;
-echo $salle2->decrire().PHP_EOL;
-echo $salle3->decrire().PHP_EOL;

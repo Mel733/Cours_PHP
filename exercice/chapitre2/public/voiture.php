@@ -39,7 +39,7 @@ class Voiture{
 
 $moteur = new Moteur(100);
 $voiture = new Voiture($moteur, "Mercedes");
-echo $voiture->demarrer().PHP_EOL;
+$voiture->demarrer().PHP_EOL;
 
 if ($voiture->estEnMarche()) {
     echo "La voiture est en marche";

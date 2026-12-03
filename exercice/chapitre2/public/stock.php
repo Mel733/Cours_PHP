@@ -21,8 +21,8 @@ class Lot
     
     public function retirer(int $nb) : int{
         $nouveau = $this->nombre - $nb;
-        if($nouveau < 0){
-            throw new LogicException("Le nombre de peut pas etre negatif");
+        if($nouveau <= 0 || $nouveau>$this->nombre){
+            throw new LogicException("Le nombre de peut pas etre negatif ou ne eux pas etre au dessus du stock");
         }
         $this->nombre = $nouveau;
         return $this->nombre;

@@ -362,3 +362,397 @@ echo $retour->format('d/m/Y');   // 14/12/2026
 $d = new DateTime('2026-11-30');
 $r = $d->modify('+14 days');
 echo $d->format('d/m/Y');        // 14/12/2026 : la date de départ a bougé !
+
+
+=======================================================================================================================
+
+
+<?php
+declare(strict_types=1);
+
+class Animal
+{
+    public function __construct(protected string $nom) {}
+
+    public function crier(): string
+    {
+        return '...';
+    }
+
+    public function presenter(): string
+    {
+        return "{$this->nom} fait : {$this->crier()}";
+    }
+}
+
+class Chien extends Animal
+{
+    public function crier(): string     // redéfinition
+    {
+        return 'Wouf !';
+    }
+}
+
+class Chat extends Animal
+{
+    public function __construct(string $nom, private bool $dort = false)
+    {
+        parent::__construct($nom);       // le parent range le nom
+    }
+
+    public function crier(): string
+    {
+        return $this->dort ? 'Zzz' : 'Miaou !';
+    }
+}
+
+$animaux = [new Chien('Rex'), new Chat('Tigrou'), new Chat('Minou', true)];
+foreach ($animaux as $animal) {
+    echo $animal->presenter() . PHP_EOL;
+}
+
+
+
+=======================================================================================================================
+
+
+
+
+<?php
+declare(strict_types=1);
+
+abstract class Equipement
+{
+    private bool $disponible = true;
+
+    public function __construct(
+        protected readonly string $reference,
+        protected string $libelle,
+    ) {}
+
+    abstract public function dureeMaxJours(): int;   // pas de corps : chaque enfant l'écrit
+
+    public function getReference(): string { return $this->reference; }
+    public function getLibelle(): string { return $this->libelle; }
+    public function estDisponible(): bool { return $this->disponible; }
+
+    public function decrire(): string
+    {
+        return "{$this->libelle} ({$this->reference}) · {$this->dureeMaxJours()} j max";
+    }
+
+    public function sortir(): void
+    {
+        if (!$this->disponible) {
+            throw new LogicException("{$this->reference} est déjà sorti");
+        }
+        $this->disponible = false;
+    }
+
+    public function rentrer(): void
+    {
+        $this->disponible = true;
+    }
+}
+
+class Ordinateur extends Equipement
+{
+    public function __construct(string $reference, string $libelle, private string $os)
+    {
+        parent::__construct($reference, $libelle);
+    }
+
+    public function dureeMaxJours(): int { return 14; }
+
+    public function decrire(): string
+    {
+        return parent::decrire() . " · {$this->os}";   // on complète la version du parent
+    }
+}
+
+class Videoprojecteur extends Equipement
+{
+    public function dureeMaxJours(): int { return 2; }   // pas de constructeur : celui du parent
+}
+
+echo (new Ordinateur('PC-01', 'Portable Dell', 'Linux'))->decrire() . PHP_EOL;
+echo (new Videoprojecteur('VP-03', 'Epson EB'))->decrire() . PHP_EOL;
+
+// new Equipement('X-00', 'Objet mystère');  → Error : Cannot instantiate abstract class Equipement
+// class Tablette extends Equipement {}      → Fatal error : Tablette n'écrit pas dureeMaxJours()
+
+
+
+========================================================================================================================================
+
+
+<?php
+declare(strict_types=1);
+
+interface MoyenPaiement
+{
+    public function payer(float $montant): string;
+}
+
+class CarteBancaire implements MoyenPaiement
+{
+    public function __construct(private string $quatreDerniers) {}
+
+    public function payer(float $montant): string
+    {
+        return "$montant € payés par carte ****{$this->quatreDerniers}";
+    }
+}
+
+class BonAchat implements MoyenPaiement
+{
+    public function __construct(private float $solde) {}
+
+    public function payer(float $montant): string
+    {
+        if ($montant > $this->solde) {
+            return "Bon d'achat insuffisant : {$this->solde} € restants";
+        }
+        $this->solde -= $montant;
+        return "$montant € payés par bon d'achat, reste {$this->solde} €";
+    }
+}
+
+function encaisser(MoyenPaiement $moyen, float $montant): void
+{
+    echo $moyen->payer($montant) . PHP_EOL;   // ne sait pas quel moyen elle reçoit
+}
+
+encaisser(new CarteBancaire('4417'), 25.5);
+$bon = new BonAchat(30);
+encaisser($bon, 20);
+encaisser($bon, 20);
+
+
+==================================================================================================================================
+
+<?php
+declare(strict_types=1);
+
+interface Empruntable
+{
+    public function estDisponible(): bool;
+    public function dureeMaxJours(): int;
+    public function decrire(): string;
+}
+
+abstract class Equipement implements Empruntable
+{
+    private bool $disponible = true;
+
+    public function __construct(
+        protected readonly string $reference,
+        protected string $libelle,
+    ) {}
+
+    abstract public function dureeMaxJours(): int;
+
+    public function estDisponible(): bool { return $this->disponible; }
+    public function decrire(): string { return "{$this->libelle} ({$this->reference})"; }
+
+    public function sortir(): void
+    {
+        if (!$this->disponible) {
+            throw new LogicException("{$this->reference} est déjà sorti");
+        }
+        $this->disponible = false;
+    }
+}
+
+class Ordinateur extends Equipement
+{
+    public function dureeMaxJours(): int { return 14; }
+}
+
+class Videoprojecteur extends Equipement
+{
+    public function dureeMaxJours(): int { return 2; }
+}
+
+function afficherCatalogue(Empruntable ...$objets): void
+{
+    foreach ($objets as $o) {
+        $etat = $o->estDisponible() ? 'disponible' : 'indisponible';
+        echo "{$o->decrire()} · {$o->dureeMaxJours()} j · $etat" . PHP_EOL;
+    }
+}
+
+$pc = new Ordinateur('PC-01', 'Portable Dell');
+$vp = new Videoprojecteur('VP-03', 'Epson EB');
+$vp->sortir();
+afficherCatalogue($pc, $vp);
+var_dump($pc instanceof Empruntable);
+
+============================================================================================================================
+
+
+
+<?php
+declare(strict_types=1);
+
+enum Feu: string
+{
+    case Vert = 'vert';
+    case Orange = 'orange';
+    case Rouge = 'rouge';
+
+    public function consigne(): string
+    {
+        return match ($this) {
+            self::Vert => 'On passe',
+            self::Orange => 'On ralentit',
+            self::Rouge => 'On attend',
+        };
+    }
+
+    public function suivant(): self
+    {
+        return match ($this) {
+            self::Vert => self::Orange,
+            self::Orange => self::Rouge,
+            self::Rouge => self::Vert,
+        };
+    }
+}
+
+$feu = Feu::Vert;
+for ($i = 0; $i < 4; $i++) {
+    echo "{$feu->name} : {$feu->consigne()}" . PHP_EOL;
+    $feu = $feu->suivant();
+}
+
+$saisie = Feu::from('rouge');          // depuis une chaîne (une base, une URL)
+var_dump($saisie === Feu::Rouge);
+var_dump(Feu::tryFrom('bleu'));        // valeur inconnue
+// Feu::from('bleu');                  → ValueError
+
+======================================================================================================================
+
+
+
+
+?php
+declare(strict_types=1);
+
+enum StatutPret: string
+{
+    case EnCours = 'en_cours';
+    case Rendu = 'rendu';
+    case EnRetard = 'en_retard';
+
+    public function libelle(): string
+    {
+        return match ($this) {
+            self::EnCours => 'En cours',
+            self::Rendu => 'Rendu',
+            self::EnRetard => 'En retard',
+        };
+    }
+}
+
+
+
+
+
+Pret.php (ajout)
+
+public function statut(DateTimeImmutable $aujourdhui): StatutPret
+{
+    if ($this->estCloture()) {
+        return StatutPret::Rendu;
+    }
+    return $this->estEnRetard($aujourdhui) ? StatutPret::EnRetard : StatutPret::EnCours;
+}
+
+
+
+RegistrePrets.php (modification)
+
+class RegistrePrets
+{
+    public const MAX_EN_COURS = 3;   // public : lisible hors de la classe
+
+    // ... nbEnCours() et preter() utilisent self::MAX_EN_COURS
+}
+
+echo RegistrePrets::MAX_EN_COURS;                       // 3, sans créer d'objet
+echo $pret->statut(new DateTimeImmutable('2026-12-16'))->libelle();   // En retard
+echo $pret->statut(new DateTimeImmutable('2026-12-16'))->valu
+
+===============================================================================================================================
+
+
+
+
+<?php
+declare(strict_types=1);
+
+class Produit
+{
+    public function __construct(
+        private string $nom,
+        private float $prix,
+        private int $stock,
+    ) {}
+
+    public function getNom(): string { return $this->nom; }
+    public function getPrix(): float { return $this->prix; }
+    public function estEnStock(): bool { return $this->stock > 0; }
+}
+
+/** @var Produit[] $catalogue */
+$catalogue = [
+    new Produit('Clavier', 29.9, 12),
+    new Produit('Souris', 14.5, 0),
+    new Produit('Écran', 189.0, 3),
+];
+
+// 1. Parcourir
+foreach ($catalogue as $p) {
+    echo $p->getNom() . ($p->estEnStock() ? '' : ' (rupture)') . PHP_EOL;
+}
+
+// 2. Filtrer : garder ceux qui répondent oui à la question
+$enStock = array_values(array_filter($catalogue, fn(Produit $p) => $p->estEnStock()));
+echo count($enStock) . ' produits en stock' . PHP_EOL;
+
+// 3. Transformer : chaque objet devient une valeur
+$noms = array_map(fn(Produit $p) => $p->getNom(), $enStock);
+echo implode(', ', $noms) . PHP_EOL;
+
+// 4. Additionner les prix
+$total = array_sum(array_map(fn(Produit $p) => $p->getPrix(), $enStock));
+echo "Valeur d'un exemplaire de chaque : $total €" . PHP_EOL;
+
+
+============================================================================================================================
+
+
+
+
+/** @var Equipement[] $parc */
+$parc = [
+    new Ordinateur('PC-01', 'Portable Dell', 'Linux'),
+    new Videoprojecteur('VP-03', 'Epson EB'),
+    new Micro('MIC-07', 'Shure SM58', false),
+];
+$parc[0]->sortir();
+
+// Par libellé, de A à Z
+usort($parc, fn(Equipement $a, Equipement $b) => $a->getLibelle() <=> $b->getLibelle());
+// Epson EB, Portable Dell, Shure SM58
+
+// Par durée de prêt, de la plus longue à la plus courte : on inverse $a et $b
+usort($parc, fn(Equipement $a, Equipement $b) => $b->dureeMaxJours() <=> $a->dureeMaxJours());
+// PC-01 (14 j), MIC-07 (3 j), VP-03 (2 j)
+
+// Les disponibles d'abord, puis par référence
+usort($parc, fn(Equipement $a, Equipement $b) =>
+    [$b->estDisponible(), $a->getReference()] <=> [$a->estDisponible(), $b->getReference()]
+);
+// MIC-07, VP-03 (disponibles), puis PC-01 (sorti)

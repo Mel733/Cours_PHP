@@ -1,103 +1,39 @@
 <?php
-declare(strict_types=1);
 
+declare(strict_types=1); //type strict
 
+require_once __DIR__ . '/pret.php';
+require_once __DIR__ . '/equipement.php';
+require_once __DIR__ . '/emprunteur.php';
 class RegistrePrets{
-   private array $prets = [];   // tous les prêts
+    public const MAX_EN_COURS = 3;
+   private array $prets = [];   // tous les prêts dans un tableau privé
 
-public function nbEnCours(Emprunteur $emp): int{
-    $enCours = 0;
-    foreach ($this->prets as $p) {
-        if ($p->getEmprunteur() === $emp) {
-            $enCours++;
-        }
+public function nbEnCours(Emprunteur $emp): int{ //méthode nombre prêts
+    $enCours = 0; //initialisé à 0
+    foreach ($this->prets as $p) { //pour chaque prêt dans le tableau
+        if ($p->getEmprunteur() === $emp && !$p->getEtatPret()) { //si l'emprunteur est identique et que le prêt ne soit pas clôturé (false)
+    $enCours++;
+}
       
     }
-      return $enCours;
+      return $enCours; // à la fin on retourne la variable
 
    
 }
 
-  public function preter(Equipement $equi, Emprunteur $emp, DateTimeImmutable $retour): Pret{
-    
-     if ($this->nbEnCours($emp) < 3) {
-        $pret = new Pret( $equi, $emp, $retour, new DateTimeImmutable());
-        $this->prets[]=$pret;
+  public function preter(Equipement $equi, Emprunteur $emp,  DateTimeImmutable $debut): Pret{ //méthode prêter, qui renvoie un objet prêt
+    $retourPrevu = $debut->modify("+".$equi->dureeMaxJours()."days");
+     if ($this->nbEnCours($emp) < self::MAX_EN_COURS) { //si le nombre de prêts de l'emprunteur est inférieur à 3
+        $pret = new Pret( $equi, $emp,$debut, $retourPrevu); //on en crée un autre car il le peut
+        $this->prets[]=$pret; //on l'enregistre dans le tableau
     } else{
-        throw new LogicException("Le nombre de pret de doit pas depasse 3 par personne");
+        throw new LogicException("Le nombre de prêts ne doit pas dépasser". self::MAX_EN_COURS . "par personne"); //sinon erreur
     }
     
-    return $pret;
+    return $pret; // on retourne l'objet
   }
 
 }
-class Equipement { 
-    public function __construct(
-        public readonly string $reference) {} 
 
 
-           public function dureeMaxJours(): int{
-        return 14;
-    }
-        }
-class Emprunteur { 
-    public function __construct(
-        public readonly string $nom) {} 
-
-
-        
-  
-        }
-
-
-
-
-class Pret
-{ 
-      public function __construct(
-    public Equipement $equipement,
-   private Emprunteur $emprunteur,
-    public DateTimeImmutable $retourPrevu,
-    public DateTimeImmutable $dateDebut
-      ){
-        if ($retourPrevu <=  $dateDebut) { //vérifie l'ordre et si les dates sonts cohérentes
-    throw new InvalidArgumentException("La date est incohérente");
-}
-      }
-    public function joursRestants(DateTimeImmutable $aujourdhui): int
-    {
-       return (int) $aujourdhui->diff($this->retourPrevu)->format('%r%a'); //prend en compte les jours
-    }
-
-    
-  public function getEmprunteur():Emprunteur{
-      return $this->emprunteur;
-  }
-
-
-  
-}
-$equipement = new Equipement('PC-01');
-$emprunteur = new Emprunteur("Mélodie");
-$dateDebut= new DateTimeImmutable("2026-12-01");
-$retourPrevu = $dateDebut->modify("+".$equipement->dureeMaxJours()."days");
-$pret = new Pret($equipement, $emprunteur, $retourPrevu, $dateDebut);
-
-
-
-
-echo "Début : {$dateDebut->format("d/m/Y")}".PHP_EOL;
-echo "Fin : {$retourPrevu->format("d/m/Y")}".PHP_EOL;
-
-
-$registre = new RegistrePrets();
-$retour = new DateTimeImmutable("+14 days");
-
-try {
-    $registre->preter($equipement, $emprunteur, $retour);
-    $registre->preter($equipement, $emprunteur, $retour);
-    $registre->preter($equipement, $emprunteur, $retour);
-    $registre->preter($equipement, $emprunteur, $retour);
-} catch (LogicException $ex) {
-   echo "Un meme emprunteur ne peux pas emprunter plus de 3 fois";
-}
